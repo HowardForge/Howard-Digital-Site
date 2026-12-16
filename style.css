@@ -317,7 +317,7 @@ nav .links a[aria-current=page]:after{content:"";display:block;height:3px;border
  nav .links a{font-size:15px;white-space:nowrap}
  html{scroll-padding-top:116px}}
 .eyebrow{color:var(--orange);font-weight:800;font-size:15px;letter-spacing:.02em;margin:0 0 10px}
-.phero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding-block:clamp(48px,6vw,88px)}
+.phero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding-block:clamp(48px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .phero:before{content:"";position:absolute;right:-12%;top:-40%;width:55%;height:180%;background:var(--navy2);transform:skewX(-18deg);pointer-events:none}
 .phero .wrap{position:relative}
 .phero .lede{color:#c8d5e6}
