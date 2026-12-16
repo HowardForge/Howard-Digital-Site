@@ -21,25 +21,25 @@ if($('pct')&&!reduce){
 
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 if($('c-calls')){
- const calls=$('c-calls'),book=$('c-book'),job=$('c-job');
+ const calls=$('c-calls'),book=$('c-book'),job=$('c-job'),margin=$('c-margin');
  let shown=0,anim=0;
  const fill=r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');
  const calc=()=>{
-  [calls,book,job].forEach(fill);
-  const c=+calls.value,b=+book.value/100,j=+job.value;
-  $('o-calls').textContent=c;$('o-book').textContent=book.value+'%';$('o-job').textContent=money(j);
+  [calls,book,job,margin].forEach(fill);
+  const c=+calls.value,b=+book.value/100,j=+job.value,m=+margin.value/100;
+  $('o-calls').textContent=c;$('o-book').textContent=book.value+'%';$('o-job').textContent=money(j);$('o-margin').textContent=margin.value+'%';
   const missed=Math.round(c*4.33),lost=Math.round(missed*b),mo=c*4.33*b*j;
   $('r-yr').textContent=money(mo*12);
   $('dots').innerHTML=Array.from({length:missed},(_,i)=>`<i class="${i<lost?'l':''}"></i>`).join('');
-  const n=Math.ceil(2800/j);
-  $('pay').innerHTML=`A $2,800 Service-Area Site pays for itself after <b>${n} booked job${n>1?'s':''}</b>.`;
+  const keep=j*m,n=Math.ceil(2800/keep);
+  $('pay').innerHTML=`You keep about ${money(keep)} on a ${money(j)} job. At that rate, a $2,800 Service-Area Site is covered by the profit from roughly <b>${n} booked job${n>1?'s':''}</b>.`;
   cancelAnimationFrame(anim);
   if(reduce){shown=mo;$('r-mo').textContent=money(mo);return}
   const from=shown,t0=performance.now();
   const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450));shown=from+(mo-from)*(1-(1-k)**3);$('r-mo').textContent=money(shown);if(k<1)anim=requestAnimationFrame(step)};
   anim=requestAnimationFrame(step);
  };
- [calls,book,job].forEach(r=>r.addEventListener('input',calc));
+ [calls,book,job,margin].forEach(r=>r.addEventListener('input',calc));
  calc();
 }
 
