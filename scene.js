@@ -6,7 +6,7 @@ const PLATES={"L":{"w":2048,"h":1304,"horizon":0.66422,"tu":0.44942,"td":0.22719
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`
 precision highp float;
-uniform sampler2D tM,tL,tD,tS,tB,tX,tW;
+uniform sampler2D tM,tL,tD,tS,tB,tX,tW,tN;
 uniform vec4 uMap,uTan,uMove;
 uniform vec2 uFoe;
 uniform vec3 uFar,uNear,uTone;
@@ -48,11 +48,14 @@ vec3 sky(vec2 uv){
 void main(){
   vec2 fc=vec2(gl_FragCoord.x,uFlip>0.?uFlip-gl_FragCoord.y:gl_FragCoord.y);
   vec2 s=(fc-uMap.xy)/uMap.zw,uv=s;
-  vec3 dt=vec3(0.);float n=0.;
-  for(int i=0;i<3;i++){
-    dt=texture2D(tX,clamp(uv,0.,1.)).rgb;n=dt.g*dt.g*step(0.,uv.y);
+  // how far each point slides comes from its own soft map: things move whole, and only the scenery right behind them stretches.
+  // reading it straight from the hard-edged depth in tX tears posts, palms and rooflines apart
+  float n=0.;
+  for(int i=0;i<5;i++){
+    n=texture2D(tN,clamp(uv,0.,1.)).r;
     uv=s-uMove.xy*(n-uMove.w)-(s-uFoe)*uMove.z*n;
   }
+  vec3 dt=texture2D(tX,clamp(uv,0.,1.)).rgb;
   float sw=clamp((.5-dt.b)*2.,0.,1.),wa=clamp((dt.b-.52)*2.08,0.,1.)*step(uTan.x,uv.y);
   float gust=.72+.28*sin(uT*.31+uv.x*2.);
   uv.x+=sw*gust*.0021*(sin(uT*.92+uv.x*9.)+.5*sin(uT*2.1+uv.y*15.+uv.x*23.));
@@ -80,10 +83,10 @@ void main(){
     float e=uWipe*1.32-.12-wu.x-(wu.y-.5)*.12;c*=mix(vec3(1.),g(k.rgb/max(k.a,.001))/.72,k.a*mk*smoothstep(0.,.02,e));c*=1.+mk*1.5*exp(-e*e*620.)*step(.001,uWipe)*step(uWipe,.999);}
   wq=uR*vec3(uv,1.);wu=wq.xy/wq.z;
   if(wa>.02&&wu.x>0.&&wu.x<1.&&wu.y>0.&&wu.y<1.){vec4 k=texture2D(tW,wu);c*=mix(vec3(1.),g(k.rgb/max(k.a,.001))/.72,k.a*smoothstep(.15,.8,wa)*.86*smoothstep(0.,.02,uWipe*1.32-.12-wu.x));}
-  vec3 sk=sky(s-uMove.xy*(-uMove.w));
+  vec3 sk=vec3(0.);if(al<.999)sk=sky(s-uMove.xy*(-uMove.w));
   float b=smoothstep(.5,1.,uTime);
   float hz=al*smoothstep(.42,.10,dd.g)*(.05+.10*smoothstep(.2,.6,uTime)+.16*b)*(1.-wa*.6);
-  c=mix(c,al*sky(vec2(uv.x,uTan.x-.012)),hz);
+  if(hz>.001)c=mix(c,al*sky(vec2(uv.x,uTan.x-.012)),hz);
   c+=wa*step(dy,.12)*max(r1+r2*.6,0.)*vec3(.9,.45,.22)*.16*b;
   c+=sk*(1.-al);
   vec2 v=(fc/uTone.xy-.5);c*=1.-uTone.z*dot(v,v);
@@ -131,19 +134,19 @@ class Scene{
     gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
     this.u={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(P,i);this.u[a.name]=gl.getUniformLocation(P,a.name)}
-    ['tM','tL','tD','tS','tB','tX','tW'].forEach((n,i)=>gl.uniform1i(this.u[n],i));
+    ['tM','tL','tD','tS','tB','tX','tW','tN'].forEach((n,i)=>gl.uniform1i(this.u[n],i));
     const p=this.p;
     gl.uniform4f(this.u.uTan,p.horizon,p.tu+p.td,p.tw,p.shift);gl.uniform1f(this.u.uH2,p.split);
     gl.uniformMatrix3fv(this.u.uH,false,toUnit(p.side));gl.uniformMatrix3fv(this.u.uR,false,toUnit(p.refl));
   }
   async load(){
     const gl=this.gl,k=this.key.toLowerCase();
-    const get=async n=>{const r=await fetch(`${this.base}${k}-${n}.avif`);if(!r.ok)throw Error(n);const b=await r.blob();
+    const get=async (n,x='avif')=>{const r=await fetch(`${this.base}${k}-${n}.${x}`);if(!r.ok)throw Error(n);const b=await r.blob();
       try{return await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})}catch(e){const i=new Image;i.src=URL.createObjectURL(b);await i.decode();return i}};
-    const [,...im]=await Promise.all([this.ready(),...['moon','lamps','dawn','sun','local','data'].map(get)]);
+    const [,...im]=await Promise.all([this.ready(),...['moon','lamps','dawn','sun','local','data'].map(n=>get(n)),get('move','webp')]);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-    for(let i=0;i<6;i++){
-      gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    for(let i=0;i<7;i++){
+      gl.activeTexture(gl.TEXTURE0+(i<6?i:7));gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im[i]);
       for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
       im[i].close&&im[i].close();
@@ -179,23 +182,24 @@ class Scene{
     const now=ts/1000,dtm=Math.min(.1,now-(this.last||now));
     const k=1-Math.exp(-dtm*7),k2=1-Math.exp(-dtm*3.2);
     this.time+=(this.goal-this.time)*k;if(Math.abs(this.goal-this.time)<.0004)this.time=this.goal;
-    this.dolly+=(this.dg-this.dolly)*k;
-    for(const i of[0,1])this.pan[i]+=(this.pg[i]-this.pan[i])*k2;
+    // the page already eases the scroll, so the camera only takes the edge off
+    this.dolly+=(this.dg-this.dolly)*(1-Math.exp(-dtm*20));if(Math.abs(this.dg-this.dolly)<.00002)this.dolly=this.dg;
+    for(const i of[0,1]){this.pan[i]+=(this.pg[i]-this.pan[i])*k2;if(Math.abs(this.pg[i]-this.pan[i])<.002)this.pan[i]=this.pg[i]}
     if(this.wipe<1&&this.wipeT&&now>this.wipeT){this.wipe=ss(0,1,(now-this.wipeT)/1.25);this.dirty=true}
-    const busy=this.time!==this.goal||Math.abs(this.pg[0]-this.pan[0])>.02||this.dirty;
+    // anything on the move gets every frame; a street at rest only needs every other one
+    const busy=this.time!==this.goal||this.dolly!==this.dg||this.pan[0]!==this.pg[0]||this.pan[1]!==this.pg[1]||this.dirty;
     this.odd=!this.odd;
-    if(busy||this.odd){
-      this.render(now);
-      const cost=ts-(this.lts||ts);if(busy&&this.wasBusy&&cost>0){this.slow=this.slow*.94+(cost>this.lim?1:0)*.06;if(this.slow>.7&&this.q>.55){this.q*=.8;this.slow=0;this.resize()}}
-    }
+    // a new size wipes the canvas, so it has to come before the drawing, never after
+    const cost=ts-(this.lts||ts);if(busy&&this.wasBusy&&cost>0){this.slow=this.slow*.94+(cost>this.lim?1:0)*.06;if(this.slow>.7&&this.q>.55){this.q*=.8;this.slow=0;this.resize()}}
+    if(busy||this.odd)this.render(now);
     this.wasBusy=busy;this.lts=ts;this.last=now;
     this.raf=requestAnimationFrame(x=>this.frame(x));
   }
   render(now=0){
     const W=this.c.width,H=this.c.height,m=this.map(W,H);this.dirty=false;
-    const drift=this.still?0:.0025*Math.sin(now*.23);
+    const drift=this.still?0:.002*Math.sin(now*.23);
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER,null);
-    this.draw(W,H,m,this.time,now,[this.pan[0]*-.020+drift,this.pan[1]*-.008,this.dolly,this.p.pivot],true,0);
+    this.draw(W,H,m,this.time,now,[this.pan[0]*-.010+drift,this.pan[1]*-.005,this.dolly,this.p.pivot],true,0);
   }
   start(){if(this.on||this.dead)return;this.on=true;this.last=0;this.lts=0;this.dirty=true;if(this.still){this.time=this.goal;this.render(0);this.on=false;return}this.raf=requestAnimationFrame(x=>this.frame(x))}
   stop(){this.on=false;cancelAnimationFrame(this.raf)}

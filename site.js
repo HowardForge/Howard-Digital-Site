@@ -1,7 +1,7 @@
 // HowardForge. Everything on this site is hand-written: no libraries, no trackers, no third-party requests.
 (()=>{
 'use strict';
-const V='20261222a';
+const V='20261222b';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const portrait=matchMedia('(max-aspect-ratio: 19/20)');
@@ -99,7 +99,7 @@ async function boot(){
   cv.dataset.used=1;
   // the van arrives blank and the lettering goes on in front of you (once)
   const s=new HFScene(cv,key,'scene/');s.still=reduce;s.wipe=reduce||boot.done?1:0;cv.addEventListener('webglcontextlost',()=>{if(scene===s)stills()});await s.load();boot.done=true;scene=s;letter();setTimeout(()=>want('phone'),2600);
-  new ResizeObserver(()=>{if(cv.isConnected&&cv.clientWidth){s.resize();if(s.still||!s.on)s.render(0)}}).observe(cv);
+  new ResizeObserver(()=>{if(cv.isConnected&&cv.clientWidth){s.resize();s.render(s.still?0:performance.now()/1000)}}).observe(cv);
   place();
  }catch(e){console.info('3D street unavailable, using still images.',e&&e.message);stills()}
 }
@@ -111,7 +111,7 @@ function place(){
  if(!scene||scene.dead)return;const s=scene,to=near.night?'night':near.dawn?'dawn':null;
  if(!to){scene.stop();return}
  const host=to==='night'?view:dawn;
- if(where!==to||scene.c.parentNode!==host){where=to;host.append(scene.c);scene.goal=to==='night'?tOf(bs):1;scene.time=scene.goal;scene.dolly=scene.dg=to==='night'?scene.dg:0;scene.resize();scene.render(performance.now()/1000);
+ if(where!==to||scene.c.parentNode!==host){where=to;host.append(scene.c);scene.goal=to==='night'?tOf(bs):1;scene.time=scene.goal;scene.dolly=scene.dg=to==='night'?dOf(bs):0;scene.resize();scene.render(performance.now()/1000);
   if(!s.shown){s.shown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(s.dead)return;if(s.sane()){s.c.classList.add('live');s.wipeT=performance.now()/1000+.7}else{s.dead=true;s.stop();stills()}}))}}
  scene.start();
 }
@@ -137,6 +137,8 @@ inView([$('#before'),$('#gets')],e=>{if(e.isIntersecting){want('phone');want(e.t
 let b=0,bs=0,raf=0;
 const minutes=b=>b<1.5?127:b<2.5?128:b<3.38?129:b<4.4?mix(129,405,ss(3.38,3.92,b)):mix(405,450,ss(4.42,4.86,b));
 const tOf=b=>b<3.38?.05*ss(1.2,3.2,b):b<4.36?mix(.05,.5,ss(3.38,3.95,b)):mix(.5,1,ss(4.36,4.92,b));
+// the camera creeps in at the pace of the scroll, from the first step to the last
+const dOf=b=>reduce?0:.01*b;
 if(night){
  const beats=$$('.beat'),clock=$('#clock'),rig=$('#rig'),hs=$('#hs'),scr=$$('.scr',hs),hdr=$('#hdr'),q=$('#q'),fm=$('.s-form'),T=['#t1','#t2','#t3'].map(s=>$(s)),hst=$('#hs-time');
  let idx=-1,last='';const co=$('#co'),acts=$$('.last a'),coarse=matchMedia('(pointer:coarse)').matches;
@@ -151,9 +153,10 @@ if(night){
   const Q=fill('{q}');q.textContent=reduce?Q:Q.slice(0,Math.round(Q.length*Math.min(1,Math.max(0,(bs-.62)/.38))));
   const F=['Dana M.','(813) 555-0187',fill('{msg}')],k=reduce?3:Math.min(1,Math.max(0,(bs-2.55)/.42))*3;T.forEach((x,j)=>{x.textContent=F[j].slice(0,Math.round(F[j].length*Math.min(1,Math.max(0,k-j))))});
   fm.classList.toggle('sent',bs>3.08);
-  if(scene&&where==='night'){scene.goal=tOf(bs);scene.dg=.035*Math.min(1,bs)+.05*ss(4.2,5,bs);if(scene.still){scene.time=scene.goal;scene.render(0)}}
+  if(scene&&where==='night'){scene.goal=tOf(bs);scene.dg=dOf(bs);if(scene.still){scene.time=scene.goal;scene.render(0)}}
  };
- const tick=()=>{raf=0;bs=reduce?b:bs+(b-bs)*.16;if(Math.abs(b-bs)<.0012)bs=b;paint();if(bs!==b)raf=requestAnimationFrame(tick)};
+ // eased by the clock, not by the frame, so it feels the same on a 60 Hz phone and a 240 Hz laptop
+ let tl=0;const tick=t=>{raf=0;const dt=tl?Math.min(.1,(t-tl)/1000):1/60;tl=t;bs=reduce?b:bs+(b-bs)*(1-Math.exp(-dt*10.5));if(Math.abs(b-bs)<.0012)bs=b;paint();if(bs!==b)raf=requestAnimationFrame(tick);else tl=0};
  const kick=()=>{read();if(!raf)raf=requestAnimationFrame(tick)};
  addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);read();bs=b;paint();window.HFpaint=paint;
  // keyboard: tabbing into a hidden step brings it on screen
@@ -189,10 +192,10 @@ if($('#c-calls')){
  const [c,k,j,m]=['calls','book','job','margin'].map(x=>$('#c-'+x));let shown=null,anim=0;
  const calc=()=>{
   [c,k,j,m].forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));
-  const missed=c.value*52,jobs=Math.max(1,Math.round(missed*k.value/100)),yr=jobs*j.value,keep=j.value*m.value/100,n=Math.ceil(2800/keep);
+  const missed=c.value*52,jobs=Math.max(1,Math.round(missed*k.value/100)),yr=jobs*j.value,keep=j.value*m.value/100;
   $('#o-calls').textContent=c.value;$('#o-book').textContent=k.value+'%';$('#o-job').textContent=money(j.value);$('#o-margin').textContent=m.value+'%';
   $('#i-calls').textContent=missed.toLocaleString('en-US');$('#i-jobs').textContent=jobs.toLocaleString('en-US');$('#i-job').textContent=money(j.value);$('#i-mo').textContent=money(yr/12);
-  $('#i-pay').innerHTML=`You keep about ${money(keep)} on a ${money(j.value)} job, so a $2,800 Service-Area Site is covered by the profit from about <b>${n} booked job${n>1?'s':''}</b>.`;
+  $('#i-pay').innerHTML=`You keep about ${money(keep)} on a ${money(j.value)} job, so that’s about <b>${money(keep*jobs)} a year</b> in profit you never saw.`;
   clearTimeout(calc.t);if(shown!==null)calc.t=setTimeout(()=>{$('#i-say').textContent=`About ${money(yr)} a year, or ${money(yr/12)} a month.`},700);
   cancelAnimationFrame(anim);const el=$('#i-yr');el.style.setProperty('--n',Math.max(7,money(yr).length));if(reduce||shown===null){shown=yr;el.textContent=money(yr);return}
   const from=shown,t0=performance.now();const step=t=>{const u=Math.min(1,Math.max(0,(t-t0)/380));shown=mix(from,yr,1-(1-u)**3);el.textContent=money(shown);if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);
