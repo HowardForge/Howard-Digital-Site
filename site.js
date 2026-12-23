@@ -1,7 +1,7 @@
 // HowardForge. Everything on this site is hand-written: no libraries, no trackers, no third-party requests.
 (()=>{
 'use strict';
-const V='20261222b';
+const V='20261223a';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const portrait=matchMedia('(max-aspect-ratio: 19/20)');
@@ -18,21 +18,22 @@ const inView=(els,fn,o)=>{const io=new IntersectionObserver(es=>es.forEach(e=>fn
  const nav=performance.getEntriesByType('navigation')[0];
  if(location.hash||(nav&&nav.type!=='navigate'))lay(99);else document.readyState==='complete'?next():addEventListener('load',()=>setTimeout(next));
  document.addEventListener('click',e=>{if(e.target.closest('a[href*="#"]'))lay(99)},true);
+ const glide=()=>setTimeout(()=>document.documentElement.classList.add('glide'),300);document.readyState==='complete'?glide():addEventListener('load',glide);
 }
 
 /* ---------- whose site is it? ---------- */
-const SAY={two:'Two shops go to voicemail. Then she finds you.',na1:'No answer',na2:'Voicemail',near:'Your site opens before she loses patience. It says you cover {town}, and the call button is right under her thumb.',tell:'Tell us what’s going on',ask:'What’s wrong?',req:'Request service',sent:'No voicemail, no phone tree, no account to set up. She gets an answer that says you’ve got it, so she stops calling around.',back:'{co} will call you first thing in the morning.',wake:'You wake up to a job.',inbox:'Name, number and what’s wrong, already in your inbox. Call her back before the other shops check their voicemail.',fin:'A website that books jobs while you’re on one.'};
+const SAY={two:'Two shops go to voicemail. Then she finds you.',na1:'No answer',na2:'Voicemail',mid:'{quit} Your site opens before she loses patience. She fills in three boxes, gets an answer, and stops calling around.',tell:'Tell us what’s going on',ask:'What’s wrong?',req:'Request service',back:'{co} will call you first thing in the morning.',wake:'You wake up to a job.',inbox:'Name, number and what’s wrong, already in your inbox. Call her back before the other shops check their voicemail.'};
 const TRADES={
- ac:{nm:'Bay Breeze Air',n:'Air conditioning',line:'Air conditioning & heating',d:'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.6l3 2.9 3-2.9M9 20.4l3-2.9 3 2.9',q:'ac repair open now',find:'ac repair {town}',tease:'Somebody’s AC is about to quit.',quit:'An AC quits in {town}.',why:'It’s 84 degrees in the house and nobody’s going back to sleep. She grabs her phone.',head:'AC quit? We’ll get you cool again.',msg:'AC quit. House is 84 degrees.',sv:['AC repair','New systems','Heating','Duct work']},
- plumbing:{nm:'Bay Breeze Plumbing',n:'Plumbing',line:'Plumbing & drains',d:'M12 2.6S5.6 10 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 10 12 2.6 12 2.6z',f:1,q:'emergency plumber near me',find:'plumber {town}',tease:'Somebody’s water heater is about to let go.',quit:'A water heater lets go in {town}.',why:'There’s an inch of water in the garage and it’s still coming. She grabs her phone.',head:'Something’s leaking? We’ll stop it.',msg:'Water heater is leaking all over the garage.',sv:['Leak repair','Water heaters','Drain cleaning','Repiping']},
- electrical:{nm:'Bay Breeze Electric',n:'Electrical',line:'Electrical service & repair',d:'M13.4 1.8L4 13.6h6.6L9.4 22.2 19.6 9.6h-7z',f:1,q:'electrician open now',find:'electrician {town}',tease:'Somebody’s power is about to go out.',quit:'Half a house goes dark in {town}.',why:'The breaker won’t reset and the fridge is off. She grabs her phone.',head:'Lost power? We’ll find out why.',msg:'Breaker won’t reset and half the house is out.',sv:['Panel upgrades','Wiring','Lighting','Generators']},
- pool:{nm:'Bay Breeze Pools',n:'Pool service',line:'Pool service & repair',d:'M2 9c2 0 2-1.6 4-1.6S8 9 10 9s2-1.6 4-1.6S16 9 18 9s2-1.6 4-1.6M2 16.4c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 4-1.6',q:'pool pump repair',find:'pool service {town}',tease:'Somebody’s pool pump is about to quit.',quit:'A pool pump burns out in {town}.',why:'The party is Saturday and the water’s already turning. She can’t sleep, so she grabs her phone.',head:'Green pool? We’ll bring it back.',msg:'Pump died and we have a party Saturday.',sv:['Weekly service','Pump repair','Green pools','Heaters']},
- pest:{nm:'Bay Breeze Pest',n:'Pest control',line:'Pest control',d:'M12 2.4l8 3v5.8c0 5-3.4 8.6-8 10.4-4.6-1.8-8-5.4-8-10.4V5.4zM8.4 11.8l2.6 2.7 4.8-5.2',q:'exterminator near me',find:'pest control {town}',tease:'Somebody’s about to hear something in the attic.',quit:'Something’s scratching in an attic in {town}.',why:'It’s right over the bed and it isn’t stopping. She grabs her phone.',head:'Heard something? We’ll find it.',msg:'Something is in the attic, right over the bedroom.',sv:['Rodent control','Roach control','Termites','Mosquitoes']},
- roofing:{nm:'Bay Breeze Roofing',n:'Roofing',line:'Roofing & repair',d:'M3 10.6L12 4l9 6.6M3 15.6L12 9l9 6.6M3 20.6L12 14l9 6.6',q:'roof leak repair near me',find:'roof repair {town}',tease:'Somebody’s roof is about to start dripping.',quit:'A roof starts leaking in {town}.',why:'There’s a bucket in the hallway and more rain on the way. She grabs her phone.',head:'Roof leaking? We’ll stop it.',msg:'Roof is leaking over the hallway.',sv:['Leak repair','New roofs','Inspections','Gutters']},
- lawn:{nm:'Bay Breeze Lawns',n:'Lawn care',line:'Lawn care & sprinklers',d:'M6.2 17.8C2.6 9.6 9 3.8 20.4 3.6c.6 11.4-5.6 17.6-14.2 14.2zM3.4 20.6c2.6-5 5.6-8 9.8-10.2',q:'sprinkler repair near me',find:'lawn care {town}',tease:'Somebody’s sprinkler line is about to burst.',quit:'A sprinkler line bursts in {town}.',why:'Water’s running down the driveway and it isn’t stopping. She grabs her phone.',head:'Yard need work? We’ll handle it.',msg:'Sprinkler line burst. Water all over the driveway.',sv:['Mowing','Sprinklers','Landscaping','Tree trimming']},
- home:{nm:'Bay Breeze Repair',n:'Home repair',line:'Home repair & property care',d:'M3.4 11.4L12 4l8.6 7.4M6 9.6V20h12V9.6M10 20v-5.6h4V20',q:'handyman near me',find:'handyman {town}',tease:'Somebody’s back door is about to stop locking.',quit:'A back door won’t lock in {town}.',why:'She’s got a chair wedged under the handle. She grabs her phone.',head:'Something broke? We fix it.',msg:'Back door won’t lock. Need it fixed today.',sv:['Doors & locks','Drywall','Fences','Rentals']},
- cards:{nm:'Bay Breeze Cards',n:'Card shop',line:'Cards, games & events',d:'M11.2 3.4h8c.9 0 1.6.7 1.6 1.6v14c0 .9-.7 1.6-1.6 1.6h-8c-.9 0-1.6-.7-1.6-1.6V5c0-.9.7-1.6 1.6-1.6zM15.2 9.4l1.6 2.6-1.6 2.6-1.6-2.6zM6 19.6L2.8 8.2c-.2-.9.2-1.7 1.1-2L5.4 5.8',q:'card shop open tomorrow',find:'card shop {town}',tease:'Somebody’s hunting for a card.',quit:'A collector in {town} can’t sleep.',why:'The new set comes out tomorrow and she wants to know who’ll have it. She grabs her phone.',two:'Two shops are a dead end. Then she finds you.',na1:'No hours listed',na2:'Facebook only',near:'Your site opens before she loses patience. It says you’re in {town}, when you open and what’s coming in.',tell:'Ask the shop',ask:'What are you after?',req:'Reserve yours',sent:'No waiting for you to open, no account to set up. She gets an answer that says you’ve got it, so she stops looking around.',back:'{co} will get back to you before the doors open.',wake:'You wake up to a sale.',inbox:'Name, number and what she wants, already in your inbox. Set it aside for her before you unlock the door.',fin:'A website that sells while you’re closed.',head:'New set out? Save yours now.',msg:'Can you hold two boxes of the new set for me?',sv:['New releases','Singles','Trade-ins','Game nights']},
- other:{nm:'Bay Breeze Co.',n:'Something else',line:'Serving {town} and nearby',cat:'Local service',d:'M12 2.4l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.3 6 20.7l1.4-6.7-5-4.6 6.7-.8z',f:1,q:'open near me',find:'{co} {town}',tease:'Somebody’s about to need you.',quit:'Somebody in {town} needs you.',why:'You’re closed and she can’t sleep. She grabs her phone.',head:'Tell us what you need.',msg:'Do you have time for me this week?',tell:'Tell us what you need',ask:'What do you need?',wake:'You wake up to a customer.',inbox:'Name, number and what she needs, already in your inbox. Call her back before the other shops check their voicemail.',sv:['Services','Free quotes','Appointments','Specials']}
+ ac:{nm:'Bay Breeze Air',n:'AC & heating',line:'Air conditioning & heating',d:'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.6l3 2.9 3-2.9M9 20.4l3-2.9 3 2.9',q:'ac repair open now',find:'ac repair {town}',tease:'Somebody’s AC is about to quit.',quit:'An AC quits in {town}.',head:'AC quit? We’ll get you cool again.',msg:'AC quit. House is 84 degrees.',sv:['AC repair','New systems','Heating','Duct work']},
+ plumbing:{nm:'Bay Breeze Plumbing',n:'Plumbing',line:'Plumbing & drains',d:'M12 2.6S5.6 10 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 10 12 2.6 12 2.6z',f:1,q:'emergency plumber near me',find:'plumber {town}',tease:'Somebody’s water heater is about to let go.',quit:'A water heater lets go in {town}.',head:'Something’s leaking? We’ll stop it.',msg:'Water heater is leaking all over the garage.',sv:['Leak repair','Water heaters','Drain cleaning','Repiping']},
+ electrical:{nm:'Bay Breeze Electric',n:'Electrical',line:'Electrical service & repair',d:'M13.4 1.8L4 13.6h6.6L9.4 22.2 19.6 9.6h-7z',f:1,q:'electrician open now',find:'electrician {town}',tease:'Somebody’s power is about to go out.',quit:'Half a house goes dark in {town}.',head:'Lost power? We’ll find out why.',msg:'Breaker won’t reset and half the house is out.',sv:['Panel upgrades','Wiring','Lighting','Generators']},
+ pool:{nm:'Bay Breeze Pools',n:'Pool service',line:'Pool service & repair',d:'M2 9c2 0 2-1.6 4-1.6S8 9 10 9s2-1.6 4-1.6S16 9 18 9s2-1.6 4-1.6M2 16.4c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 4-1.6',q:'pool pump repair',find:'pool service {town}',tease:'Somebody’s pool pump is about to quit.',quit:'A pool pump burns out in {town}.',head:'Green pool? We’ll bring it back.',msg:'Pump died and we have a party Saturday.',sv:['Weekly service','Pump repair','Green pools','Heaters']},
+ pest:{nm:'Bay Breeze Pest',n:'Pest control',line:'Pest control',d:'M12 2.4l8 3v5.8c0 5-3.4 8.6-8 10.4-4.6-1.8-8-5.4-8-10.4V5.4zM8.4 11.8l2.6 2.7 4.8-5.2',q:'exterminator near me',find:'pest control {town}',tease:'Somebody’s about to hear something in the attic.',quit:'Something’s scratching in an attic in {town}.',head:'Heard something? We’ll find it.',msg:'Something is in the attic, right over the bedroom.',sv:['Rodent control','Roach control','Termites','Mosquitoes']},
+ roofing:{nm:'Bay Breeze Roofing',n:'Roofing',line:'Roofing & repair',d:'M3 10.6L12 4l9 6.6M3 15.6L12 9l9 6.6M3 20.6L12 14l9 6.6',q:'roof leak repair near me',find:'roof repair {town}',tease:'Somebody’s roof is about to start dripping.',quit:'A roof starts leaking in {town}.',head:'Roof leaking? We’ll stop it.',msg:'Roof is leaking over the hallway.',sv:['Leak repair','New roofs','Inspections','Gutters']},
+ lawn:{nm:'Bay Breeze Lawns',n:'Lawn care',line:'Lawn care & sprinklers',d:'M6.2 17.8C2.6 9.6 9 3.8 20.4 3.6c.6 11.4-5.6 17.6-14.2 14.2zM3.4 20.6c2.6-5 5.6-8 9.8-10.2',q:'sprinkler repair near me',find:'lawn care {town}',tease:'Somebody’s sprinkler line is about to burst.',quit:'A sprinkler line bursts in {town}.',head:'Yard need work? We’ll handle it.',msg:'Sprinkler line burst. Water all over the driveway.',sv:['Mowing','Sprinklers','Landscaping','Tree trimming']},
+ home:{nm:'Bay Breeze Repair',n:'Home repair',line:'Home repair & property care',d:'M3.4 11.4L12 4l8.6 7.4M6 9.6V20h12V9.6M10 20v-5.6h4V20',q:'handyman near me',find:'handyman {town}',tease:'Somebody’s back door is about to stop locking.',quit:'A back door won’t lock in {town}.',head:'Something broke? We fix it.',msg:'Back door won’t lock. Need it fixed today.',sv:['Doors & locks','Drywall','Fences','Rentals']},
+ cards:{nm:'Bay Breeze Cards',n:'Card shop',line:'Cards, games & events',d:'M11.2 3.4h8c.9 0 1.6.7 1.6 1.6v14c0 .9-.7 1.6-1.6 1.6h-8c-.9 0-1.6-.7-1.6-1.6V5c0-.9.7-1.6 1.6-1.6zM15.2 9.4l1.6 2.6-1.6 2.6-1.6-2.6zM6 19.6L2.8 8.2c-.2-.9.2-1.7 1.1-2L5.4 5.8',q:'card shop open tomorrow',find:'card shop {town}',tease:'Somebody’s hunting for a card.',quit:'A collector in {town} can’t sleep.',two:'Two shops are a dead end. Then she finds you.',na1:'No hours listed',na2:'Facebook only',mid:'{quit} Your site shows the new set coming in. She reserves hers, gets an answer, and stops looking around.',tell:'Ask the shop',ask:'What are you after?',req:'Reserve yours',back:'{co} will get back to you before the doors open.',wake:'You wake up to a sale.',inbox:'Name, number and what she wants, already in your inbox. Set it aside for her before you unlock the door.',head:'New set out? Save yours now.',msg:'Can you hold two boxes of the new set for me?',sv:['New releases','Singles','Trade-ins','Game nights']},
+ other:{nm:'Bay Breeze Co.',n:'Other trade',line:'Serving {town} and nearby',cat:'Local service',d:'M12 2.4l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.3 6 20.7l1.4-6.7-5-4.6 6.7-.8z',f:1,q:'open near me',find:'{co} {town}',tease:'Somebody’s about to need you.',quit:'Somebody in {town} needs you.',head:'Tell us what you need.',msg:'Do you have time for me this week?',tell:'Tell us what you need',ask:'What do you need?',wake:'You wake up to a customer.',inbox:'Name, number and what she needs, already in your inbox. Call her back before the other shops check their voicemail.',sv:['Services','Free quotes','Appointments','Specials']}
 };
 // each colour: the paint, text on top of it, lettering on the white van, icon on the paint
 const COLORS={orange:['#FF6A13','#07192B','#0B2A4A','#fff'],blue:['#1673D1','#fff','#0B2A4A'],red:['#D3222A','#fff','#191B20'],green:['#178246','#fff','#10301F'],yellow:['#F7B500','#17191D','#17191D']};
@@ -46,12 +47,12 @@ try{me={...me,...JSON.parse(sessionStorage.getItem('hf')||'{}')}}catch(e){}
  if(shop){me.co=shop;me.own=true}if(TRADES[tr])me.trade=tr;if(tw)me.town=tw;if(COLORS[c])me.color=c;
 }
 if(!TRADES[me.trade])me.trade='ac';if(!COLORS[me.color])me.color='orange';
-const fill=s=>{const t=TRADES[me.trade],m={...SAY,cat:t.line,...t,co:me.co,town:me.town,yours:me.own?'This one has your name on it. ':'',sv1:t.sv[0],sv2:t.sv[1],sv3:t.sv[2],sv4:t.sv[3]};for(let i=0;i<2;i++)s=s.replace(/\{(\w+)\}/g,(a,k)=>k==='find'?m.find.replace('{town}',me.town).replace('{co}',me.co).toLowerCase():m[k]??a);return s};
+const fill=s=>{const t=TRADES[me.trade],m={...SAY,cat:t.line,...t,co:me.co,town:me.town,yours:me.own?'This one has your name on it. ':'',sv1:t.sv[0],sv2:t.sv[1],sv3:t.sv[2],sv4:t.sv[3]};for(let i=0;i<3;i++)s=s.replace(/\{(\w+)\}/g,(a,k)=>k==='find'?m.find.replace('{town}',me.town).replace('{co}',me.co).toLowerCase():m[k]??a);return s};
 const slugify=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 $$('[data-mini]').forEach(el=>{el.innerHTML=`<div class="mh"><i class="mk"></i><b data-t="{co}"></b><span class="mc">${svg(PH,1)}</span></div><div class="mi"><img src="scene/day-p.webp" alt="" loading="lazy" decoding="async" width="900" height="1900"><canvas width="640" height="490"></canvas><strong data-t="{head}"></strong></div><div class="mb go">${svg(PH,1)}Call now</div><div class="mb ln">Send a request</div><p class="mv" data-t="Serving {town} and nearby. Requests come in day or night."></p><ul class="ms" data-services="li"></ul>`});
 
-let wrapCv=null;
+let wrapCv=null,fitStory=null;
 function letter(){
  if(!scene||!window.HFScene)return;const t=TRADES[me.trade],c=COLORS[me.color];
  wrapCv=wrapCv||Object.assign(document.createElement('canvas'),{width:2048,height:512});
@@ -66,7 +67,7 @@ function apply(){
  $$('[data-services]').forEach(e=>{const g=e.dataset.services||'span';e.innerHTML=t.sv.map(()=>`<${g}></${g}>`).join('');[...e.children].forEach((x,i)=>x.textContent=t.sv[i])});
  const pg=$('#pages');if(pg){const towns=[me.town,...NEAR.filter(x=>x!==me.town)],rows=[];for(let i=0;i<8;i++)rows.push([t.sv[i%4],towns[Math.floor(i/2)%towns.length]]);pg.innerHTML='';rows.forEach(([s,w])=>{const li=document.createElement('li');li.textContent=`${s} in ${w}`;li.dataset.slug=slugify(w)+'/'+slugify(s);pg.append(li)})}
  const f=$('#f-co');if(f&&me.own&&!f.dataset.touched)f.value=me.co;
- letter();
+ fitStory&&fitStory();letter();
  try{sessionStorage.setItem('hf',JSON.stringify(me))}catch(e){}
 }
 
@@ -83,11 +84,11 @@ function led(el,text,suffix=''){
 }
 const hhmm=m=>{m=Math.round(m);return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
 
-// phones: the call bar waits until the story is over, and steps aside for the form
-const bar=()=>$('#bar')?.classList.toggle('off',!!(bar.night||bar.form));
+// phones: the two buttons are there from the first screen, and step aside only for the form itself
+const bar=()=>$('#bar')?.classList.toggle('off',!!bar.form);
 /* ---------- the street ---------- */
 let scene=null,booting=null,where=null;
-const night=$('#night'),stage=$('#stage'),view=$('#view'),dawn=$('#dawn');
+const night=$('#night'),stage=$('#stage'),story=$('#story'),front=$('#front'),view=$('#view'),dawn=$('#dawn');
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function boot(){
  const key=portrait.matches?'P':'L';if(booting===key)return;booting=key;
@@ -115,7 +116,7 @@ function place(){
   if(!s.shown){s.shown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(s.dead)return;if(s.sane()){s.c.classList.add('live');s.wipeT=performance.now()/1000+.7}else{s.dead=true;s.stop();stills()}}))}}
  scene.start();
 }
-inView([night,$('#contact')],e=>{near[e.target===night?'night':'dawn']=e.isIntersecting;if(e.isIntersecting&&!booting&&e.target!==night)boot();place()},{rootMargin:'240px 0px'});
+inView([night,dawn&&$('#contact')],e=>{near[e.target===night?'night':'dawn']=e.isIntersecting;if(e.isIntersecting&&!booting&&e.target!==night)boot();place()},{rootMargin:'240px 0px'});
 document.addEventListener('visibilitychange',()=>{if(!scene)return;if(document.hidden)scene.stop();else if(scene.dead&&boot.done&&(boot.again=(boot.again||0)+1)<4){booting=where=null;boot()}else place()});
 portrait.addEventListener('change',()=>{if(booting){booting=where=null;boot()}});
 if(night){const go=()=>setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>boot(),{timeout:600})},60);document.readyState==='complete'?go():addEventListener('load',go)}
@@ -131,45 +132,47 @@ const SHOT={
 const stale=new Set,wanted=new Set;let shotT=0;
 function shots(){clearTimeout(shotT);if(!scene||!scene.loaded||scene.dead)return;for(const k of stale)if(wanted.has(k)){stale.delete(k);SHOT[k](scene.key==='L');shotT=setTimeout(shots,60);return}}
 function want(k){if(!wanted.has(k)){wanted.add(k);shots()}}
-inView([$('#before'),$('#gets')],e=>{if(e.isIntersecting){want('phone');want(e.target.id==='before'?'wide':'card')}},{rootMargin:'1000px 0px'});
+inView([$('#before'),$('.gp')],e=>{if(e.isIntersecting){want('phone');want(e.target.id==='before'?'wide':'card')}},{rootMargin:'1000px 0px'});
 
-/* ---------- one night, told by scrolling ---------- */
+/* ---------- one night in two swipes: 0 you're asleep, 1 she finds you, 2 you wake up to a job ---------- */
 let b=0,bs=0,raf=0;
-const minutes=b=>b<1.5?127:b<2.5?128:b<3.38?129:b<4.4?mix(129,405,ss(3.38,3.92,b)):mix(405,450,ss(4.42,4.86,b));
-const tOf=b=>b<3.38?.05*ss(1.2,3.2,b):b<4.36?mix(.05,.5,ss(3.38,3.95,b)):mix(.5,1,ss(4.36,4.92,b));
+const minutes=b=>b<.5?127:b<1.2?128:b<1.5?129:mix(129,405,ss(1.5,1.82,b));
+const tOf=b=>b<1.42?.05*ss(.5,1.3,b):mix(.05,1,ss(1.42,1.95,b));
 // the camera creeps in at the pace of the scroll, from the first step to the last
-const dOf=b=>reduce?0:.01*b;
+const dOf=b=>reduce?0:.025*b;
 if(night){
  const beats=$$('.beat'),clock=$('#clock'),rig=$('#rig'),hs=$('#hs'),scr=$$('.scr',hs),hdr=$('#hdr'),q=$('#q'),fm=$('.s-form'),T=['#t1','#t2','#t3'].map(s=>$(s)),hst=$('#hs-time');
- let idx=-1,last='';const co=$('#co'),acts=$$('.last a'),coarse=matchMedia('(pointer:coarse)').matches;
- const read=()=>{const r=night.getBoundingClientRect(),max=night.offsetHeight-stage.offsetHeight;b=max>0?Math.min(5,Math.max(0,-r.top/max*5)):0;if(coarse&&document.activeElement===co&&b<.9)b=Math.min(b,.3);hdr.classList.toggle('solid',b>4.6);bar.night=r.bottom>innerHeight*.72;bar()};
+ let idx=-1,cur=-1,last='',past=false;const co=$('#co'),coarse=matchMedia('(pointer:coarse)').matches,run=()=>story.offsetHeight-front.offsetHeight;
+ const read=()=>{const max=run(),r=story.getBoundingClientRect();past=r.bottom<90;b=max>0?Math.min(2,Math.max(0,-r.top/max*2)):0;if(coarse&&document.activeElement===co&&b<.6)b=Math.min(b,.2);hdr.classList.toggle('solid',b>1.7)};
  const paint=()=>{
-  const i=Math.min(5,Math.floor(bs+.5));
-  if(i!==idx){idx=i;acts.forEach(a=>a.tabIndex=i===5?0:-1);beats.forEach((x,k)=>{x.classList.toggle('on',k===i);x.classList.toggle('gone',k<i)});scr.forEach((x,k)=>{x.classList.toggle('on',k===Math.min(3,Math.max(0,i-1)));x.classList.toggle('past',k<i-1)});hs.classList.toggle('dark',i>=4)}
-  rig.classList.toggle('off',bs>.34);if(bs>.03)want('phone');
-  const inn=ss(.42,.94,bs)*(1-ss(4.34,4.74,bs));hs.style.setProperty('--in',inn.toFixed(4));hs.style.setProperty('--vis',inn>.001?'visible':'hidden');
-  const am=morning();stage.classList.toggle('day',am&&bs>4.6);stage.style.setProperty('--day',am?ss(4.3,4.8,bs).toFixed(3):0);if(still)stage.style.setProperty('--t',tOf(bs).toFixed(3));
+  const i=bs<.45?0:bs<1.5?1:2,k=bs<.98?0:bs<1.2?1:2;
+  if(i!==idx){idx=i;beats.forEach((x,j)=>{x.classList.toggle('on',j===i);x.classList.toggle('gone',j<i)})}
+  if(k!==cur){cur=k;scr.forEach((x,j)=>{x.classList.toggle('on',j===k);x.classList.toggle('past',j<k)})}
+  rig.classList.toggle('off',bs>.24);if(bs>.6&&!me.own)rig.classList.remove('open');if(bs>.03)want('phone');
+  const inn=ss(.28,.74,bs)*(1-ss(1.46,1.8,bs));hs.style.setProperty('--in',inn.toFixed(4));hs.style.setProperty('--vis',inn>.001?'visible':'hidden');
+  const am=morning();night.classList.toggle('day',am&&bs>1.7);stage.style.setProperty('--day',am?ss(1.46,1.8,bs).toFixed(3):0);if(still)stage.style.setProperty('--t',tOf(bs).toFixed(3));
   const m=minutes(bs),s=hhmm(m).padStart(5,' ');if(s!==last){last=s;led(clock,s.trim(),'AM');hst.textContent=s.trim()}
-  const Q=fill('{q}');q.textContent=reduce?Q:Q.slice(0,Math.round(Q.length*Math.min(1,Math.max(0,(bs-.62)/.38))));
-  const F=['Dana M.','(813) 555-0187',fill('{msg}')],k=reduce?3:Math.min(1,Math.max(0,(bs-2.55)/.42))*3;T.forEach((x,j)=>{x.textContent=F[j].slice(0,Math.round(F[j].length*Math.min(1,Math.max(0,k-j))))});
-  fm.classList.toggle('sent',bs>3.08);
+  const Q=fill('{q}');q.textContent=reduce?Q:Q.slice(0,Math.round(Q.length*Math.min(1,Math.max(0,(bs-.46)/.3))));
+  const F=['Dana M.','(813) 555-0187',fill('{msg}')],n=reduce?3:Math.min(1,Math.max(0,(bs-1.2)/.17))*3;T.forEach((x,j)=>{x.textContent=F[j].slice(0,Math.round(F[j].length*Math.min(1,Math.max(0,n-j))))});
+  fm.classList.toggle('sent',bs>1.4);
   if(scene&&where==='night'){scene.goal=tOf(bs);scene.dg=dOf(bs);if(scene.still){scene.time=scene.goal;scene.render(0)}}
  };
+ // on a phone her phone comes up right under the words, however long the trade and town make them
+ const fit=()=>hs.style.setProperty('--below',$('#say').offsetTop+beats[1].offsetTop+beats[1].offsetHeight+16+'px');fitStory=fit;fit();document.fonts?.ready.then(fit);
  // eased by the clock, not by the frame, so it feels the same on a 60 Hz phone and a 240 Hz laptop
- let tl=0;const tick=t=>{raf=0;const dt=tl?Math.min(.1,(t-tl)/1000):1/60;tl=t;bs=reduce?b:bs+(b-bs)*(1-Math.exp(-dt*10.5));if(Math.abs(b-bs)<.0012)bs=b;paint();if(bs!==b)raf=requestAnimationFrame(tick);else tl=0};
- const kick=()=>{read();if(!raf)raf=requestAnimationFrame(tick)};
- addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);read();bs=b;paint();window.HFpaint=paint;
- // keyboard: tabbing into a hidden step brings it on screen
- beats.forEach((x,k)=>x.addEventListener('focusin',()=>{if(k!==idx)scrollTo({top:night.offsetTop+(night.offsetHeight-stage.offsetHeight)*k/5,behavior:'auto'})}));
- rig.addEventListener('focusin',()=>{if(bs>.3)scrollTo({top:0})});
- // the name on the van
- const tr=$('#tr');co.addEventListener('blur',()=>kick());
+ let tl=0;const tick=t=>{raf=0;const dt=tl?Math.min(.1,(t-tl)/1000):1/60;tl=t;bs=reduce?b:bs+(b-bs)*(1-Math.exp(-dt*10.5));if(Math.abs(b-bs)<.0008)bs=b;paint();if(bs!==b)raf=requestAnimationFrame(tick);else tl=0};
+ // once the story is out of sight (or a link opened the page below it) there is nothing to play, so settle at once
+ const kick=()=>{read();if(past&&b!==bs){bs=b;paint()}else if(!raf&&b!==bs)raf=requestAnimationFrame(tick)};
+ addEventListener('scroll',kick,{passive:true});addEventListener('resize',()=>{fit();kick()});read();bs=b;paint();window.HFpaint=paint;
+ rig.addEventListener('focusin',()=>{if(bs>.22)scrollTo({top:0})});
+ // the name on the van. On a phone it is one box until you touch it, then the trade and colors open up
+ const tr=$('#tr');co.addEventListener('focus',()=>rig.classList.add('open'));co.addEventListener('blur',()=>kick());
  tr.innerHTML=Object.entries(TRADES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');tr.value=me.trade;if(me.own)co.value=me.co;const sw=$(`.sw input[value=${me.color}]`);if(sw)sw.checked=true;
  co.addEventListener('input',()=>{const v=clean(co.value);me.own=!!v;me.co=v||DEF.co;const f=$('#f-co');if(f&&!v&&!f.dataset.touched)f.value='';apply();paint()});
  tr.addEventListener('change',()=>{me.trade=tr.value;apply();last='';paint()});
  $$('.sw input').forEach(i=>i.addEventListener('change',()=>{me.color=i.value;apply()}));
  rig.addEventListener('submit',e=>{e.preventDefault();co.blur()});
- $('#cue a').addEventListener('click',e=>{e.preventDefault();co.blur();scrollTo({top:night.offsetTop+(night.offsetHeight-stage.offsetHeight)*.2,behavior:reduce?'auto':'smooth'})});
+ $('#cue a').addEventListener('click',e=>{e.preventDefault();co.blur();scrollTo({top:night.offsetTop+run()/2,behavior:reduce?'auto':'smooth'})});
 }
 // the company box in the contact form letters the van too
 $('#f-co')?.addEventListener('input',e=>{e.target.dataset.touched=1;const v=clean(e.target.value),c=$('#co');me.own=!!v;me.co=v||DEF.co;if(c)c.value=v;apply()});
@@ -193,14 +196,16 @@ if($('#c-calls')){
  const calc=()=>{
   [c,k,j,m].forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));
   const missed=c.value*52,jobs=Math.max(1,Math.round(missed*k.value/100)),yr=jobs*j.value,keep=j.value*m.value/100;
-  $('#o-calls').textContent=c.value;$('#o-book').textContent=k.value+'%';$('#o-job').textContent=money(j.value);$('#o-margin').textContent=m.value+'%';
+  $('#o-calls').textContent=c.value;$('#o-book').textContent=k.value+'%';$('#o-job').textContent=money(j.value);$('#o-margin').textContent=m.value+'%';$('#s-book').textContent=k.value+'%';$('#s-margin').textContent=m.value+'%';
   $('#i-calls').textContent=missed.toLocaleString('en-US');$('#i-jobs').textContent=jobs.toLocaleString('en-US');$('#i-job').textContent=money(j.value);$('#i-mo').textContent=money(yr/12);
-  $('#i-pay').innerHTML=`You keep about ${money(keep)} on a ${money(j.value)} job, so that’s about <b>${money(keep*jobs)} a year</b> in profit you never saw.`;
+  $('#i-pay').innerHTML=`<span class="only-l">You keep about ${money(keep)} on a ${money(j.value)} job, so that’s about <b>${money(keep*jobs)} a year</b> in profit you never saw.</span><span class="only-s">About <b>${money(keep*jobs)}</b> of that is your profit.</span>`;
   clearTimeout(calc.t);if(shown!==null)calc.t=setTimeout(()=>{$('#i-say').textContent=`About ${money(yr)} a year, or ${money(yr/12)} a month.`},700);
   cancelAnimationFrame(anim);const el=$('#i-yr');el.style.setProperty('--n',Math.max(7,money(yr).length));if(reduce||shown===null){shown=yr;el.textContent=money(yr);return}
   const from=shown,t0=performance.now();const step=t=>{const u=Math.min(1,Math.max(0,(t-t0)/380));shown=mix(from,yr,1-(1-u)**3);el.textContent=money(shown);if(u<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);
  };
  [c,k,j,m].forEach(r=>r.addEventListener('input',calc));calc();
+ // phones start with the two sliders that matter most
+ $('#c-more').addEventListener('click',e=>{e.currentTarget.setAttribute('aria-expanded','true');$('#ctrls').classList.add('all');k.focus({preventScroll:true})});
  inView([$('#inv')],(e,io)=>{if(e.isIntersecting){e.target.classList.add('in');io.disconnect()}},{threshold:.45});
 }
 
@@ -213,19 +218,20 @@ if($('#ba')){
 
 /* ---------- what every site gets ---------- */
 if($('#gl')){
- const li=$$('#gl li'),hg=$('#hg'),scr=$$('.scr',hg);let cur=0,timer=0;
- led($('#led2'),'2:09','AM');
+ const sec=$('#gets'),li=$$('#gl li'),hg=$('#hg'),scr=$$('.scr',hg);let cur=0,timer=0,held=false;
+ led($('#led2'),'2:09','AM');led($('#led3'),'0.0');
+ // the number is real: how long this page took to show up on this screen
  const fcp=()=>{const p=performance.getEntriesByName('first-contentful-paint')[0];return p?p.startTime/1000:0};
  const fast=()=>{const s=fcp(),el=$('#led3');if(!s||s>3.4){$('#fast-h').textContent='trackers, plugins or page builders';$('#fast-p').textContent='That’s what this site is carrying. Less to load, and less to break.';led(el,'0');return}
   const to=Math.max(.1,s);if(reduce){led(el,to.toFixed(1));return}const t0=performance.now();const go=t=>{const u=Math.min(1,Math.max(0,(t-t0)/700));led(el,(to*u).toFixed(1));if(u<1)requestAnimationFrame(go);else led(el,to.toFixed(1))};requestAnimationFrame(go)};
- const show=i=>{cur=i;li.forEach((x,k)=>x.classList.toggle('on',k===i));scr.forEach((x,k)=>{x.classList.toggle('on',k===i);x.classList.toggle('past',k<i)});hg.classList.toggle('dark',i===3);clearInterval(timer);
+ const show=i=>{if(i===cur)return;cur=i;li.forEach((x,k)=>x.classList.toggle('on',k===i));scr.forEach((x,k)=>{x.classList.toggle('on',k===i);x.classList.toggle('past',k<i)});hg.classList.toggle('dark',i===3);clearInterval(timer);
   if(i===2){let n=0;const rows=()=>$$('#pages li');const step=()=>{const r=rows();if(!r.length)return;r.forEach((x,k)=>x.classList.toggle('now',k===n%r.length));$('#slug').textContent=r[n%r.length].dataset.slug;n++};step();if(!reduce)timer=setInterval(step,1100)}
   if(i===3)fast()};
- led($('#led3'),'0.0');
- // the line a feature has to cross to take over the phone: mid-screen, or just under the pinned phone where the layout is stacked
- const stacked=matchMedia('(max-aspect-ratio: 19/20) and (max-width: 760px)');let io;
- const watch=()=>{if(io)io.disconnect();const y=stacked.matches?Math.min(88,Math.round((58+.47*innerHeight+142)/innerHeight*100)):50;io=inView(li,e=>{if(e.isIntersecting){const i=li.indexOf(e.target);if(i!==cur)show(i)}},{rootMargin:`-${y}% 0px -${99-y}% 0px`})};
- watch();stacked.addEventListener('change',watch);
+ // the phone works its way down the list as the section goes by. Point at a line to see that one
+ const walk=()=>{if(held||!hg.offsetWidth)return;const r=sec.getBoundingClientRect(),v=innerHeight;show(Math.min(5,Math.max(0,Math.floor((v*.55-r.top)/(r.height+v*.1)*6))))};
+ inView([sec],e=>{if(e.isIntersecting){const s=fcp();if(s&&s<=3.4)$('#fast-l').textContent=`This page took ${Math.max(.1,s).toFixed(1)} seconds to show up here.`;walk();addEventListener('scroll',walk,{passive:true})}else{removeEventListener('scroll',walk);clearInterval(timer)}},{rootMargin:'120px 0px'});
+ li.forEach((x,i)=>{x.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){held=true;show(i)}});x.addEventListener('click',()=>show(i))});
+ $('#gl').addEventListener('pointerleave',()=>{held=false});
 }
 
 /* ---------- dispatch board ---------- */
@@ -244,7 +250,7 @@ if(form){
   e.preventDefault();const via=e.submitter?.dataset.via||(matchMedia('(pointer:coarse)').matches?'text':'email');
   const miss=['#f-name','#f-phone'].map(s=>$(s)).filter(x=>!x.value.trim());miss.forEach(x=>x.setAttribute('aria-invalid','true'));
   if(miss.length){say('Please add your '+(miss.length>1?'name and a phone number':miss[0].id==='f-name'?'name':'phone number')+', so I know who to call.',true);miss[0].focus();return}
-  const co=v('#f-co'),note=v('#f-msg'),ask=need.value,first=v('#f-name').split(' ')[0];
+  const co=v('#f-co'),note=($('#f-msg')?.value||'').trim(),ask=need.value,first=v('#f-name').split(' ')[0];
   if(form.dataset.endpoint){ // set data-endpoint on the form to deliver requests straight to an inbox
    try{const r=await fetch(form.dataset.endpoint,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form)});if(!r.ok)throw 0;say('');sent.textContent=`Got it, ${first}. I’ll call you at ${v('#f-phone')}.`;form.reset();return}catch(x){say(`That didn’t go through. Please call or text me at <a href="tel:+18133786242">${ME}</a>.`,true);return}}
   const msg=`Hi Alexander, this is ${v('#f-name')}${co?' with '+co:''}. I’m interested in: ${ask}. My number is ${v('#f-phone')}.${note?' '+note:''}`;

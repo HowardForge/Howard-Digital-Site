@@ -205,7 +205,7 @@ class Scene{
   stop(){this.on=false;cancelAnimationFrame(this.raf)}
   // a few old drivers fail without saying so: look at the paint on the van before showing the canvas
   sane(){
-    const gl=this.gl,p=this.p.side,W=this.c.width,H=this.c.height,m=this.map(W,H),a=new Uint8Array(4);this.render(performance.now()/1000);
+    const gl=this.gl,p=this.p.side,W=this.c.width,H=this.c.height,m=this.map(W,H),a=new Uint8Array(4);this.render(this.still?0:performance.now()/1000);
     gl.readPixels(clamp(m[0]+(p[0][0]+p[2][0])/2*m[2],0,W-1)|0,clamp(H-m[1]-(p[0][1]+p[2][1])/2*m[3],0,H-1)|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return a[0]+a[1]+a[2]>24;
   }
   // a still of the same street for the phone and the before/after: drawn here, copied out, then the street is put back
@@ -216,7 +216,7 @@ class Scene{
     this.wipe=1;this.draw(W,H,[-box[0]*Pw,-box[1]*Ph,Pw,Ph],t,now,[0,0,0,0],true,vig);this.wipe=z;
     cv.getContext('2d').drawImage(C,0,C.height-H,W,H,0,0,W,H);
     if(small){C.width=w;C.height=h}
-    this.render(this.last||now);return true;
+    this.render(this.still?0:this.last||now);return true;
   }
 }
 // the lettering on the side of the van, in centimetres (440 x 150)
